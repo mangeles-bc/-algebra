@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álgebra 1º ESO - App Educativa</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #f39c12;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            color: var(--dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: white;
+            margin: 20px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .hidden { display: none; }
+
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: var(--primary); }
+        
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s, background 0.3s;
+            margin: 10px;
+        }
+
+        .btn:hover { background-color: #357abd; transform: translateY(-2px); }
+        .btn-secondary { background-color: var(--secondary); }
+
+        /* Review Section */
+        .card {
+            background: #f9f9f9;
+            border-left: 5px solid var(--primary);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        /* Interactive Section */
+        .interactive-box {
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed var(--primary);
+            border-radius: 10px;
+        }
+        input[type="number"] {
+            padding: 10px;
+            width: 60px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        /* Quiz Section */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--light);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .quiz-option:hover { border-color: var(--primary); }
+        .correct { background-color: #d4edda !important; border-color: var(--success) !important; }
+        .incorrect { background-color: #f8d7da !important; border-color: var(--danger) !important; }
+
+        footer { text-align: center; margin-top: 20px; font-size: 0.8rem; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-container">
+    <div id="home">
+        <header>
+            <h1>Misión: Álgebra 1º ESO</h1>
+            <p>Aprende a hablar el lenguaje de las matemáticas usando letras y números.</p>
+        </header>
+        <div style="text-align: center;">
+            <button class="btn" onclick="showSection('review')">📚 Repaso Teórico</button>
+            <button class="btn" onclick="showSection('interactive')">🎮 Practica</button>
+            <button class="btn" onclick="showSection('quiz')">✍️ Quiz Final</button>
+        </div>
+    </div>
+
+    <div id="review" class="hidden">
+        <h2>📚 Conceptos Clave</h2>
+        <div class="card">
+            <h3>¿Qué es una expresión algebraica?</h3>
+            <p>Es una combinación de letras y números unidos por operaciones. Ejemplo: <b>2x + 5</b></p>
+        </div>
+        <div class="card">
+            <h3>Valor Numérico</h3>
+            <p>Es el resultado de sustituir la letra (variable) por un número real. </p>
+        </div>
+        <div class="card">
+            <h3>Ecuaciones de 1º Grado</h3>
+            <p>Buscamos el valor de <b>x</b> para que se cumpla la igualdad. <br>Recuerda: Lo que está sumando pasa restando, y lo que multiplica pasa dividiendo.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="showSection('home')">Volver</button>
+    </div>
+
+    <div id="interactive" class="hidden">
+        <h2>🎮 Calculadora de Valor Numérico</h2>
+        <p>Expresión: <strong>3x + 10</strong></p>
+        <div class="interactive-box">
+            <label for="valX">Si x vale: </label>
+            <input type="number" id="valX" value="2" oninput="calculateValue()">
+            <p style="font-size: 1.5rem; margin-top: 20px;">
+                Resultado: <span id="resVal" style="color: var(--primary); font-weight: bold;">16</span>
+            </p>
+        </div>
+        <p><small>* Cambia el número para ver cómo cambia el resultado de la expresión.</small></p>
+        <button class="btn btn-secondary" onclick="showSection('home')">Volver</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+        <div id="quiz-content">
+            <h2 id="question-text">Pregunta</h2>
+            <div id="options-container"></div>
+            <p id="quiz-feedback" style="font-weight: bold;"></p>
+        </div>
+        <div id="quiz-results" class="hidden">
+            <h2>¡Quiz Terminado!</h2>
+            <p id="score-text"></p>
+            <button class="btn" onclick="resetQuiz()">Reintentar</button>
+        </div>
+        <button class="btn btn-secondary" onclick="showSection('home')">Volver al Inicio</button>
+    </div>
+
+</div>
+
+<footer>
+    &copy; 2024 Álgebra Interactiva - Recursos Educativos 1º ESO
+</footer>
+
+<script>
+    // Navegación
+    function showSection(sectionId) {
+        document.querySelectorAll('.container > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById(sectionId).classList.remove('hidden');
+        if(sectionId === 'quiz') startQuiz();
+    }
+
+    // Lógica Interactiva
+    function calculateValue() {
+        const x = document.getElementById('valX').value;
+        const result = (3 * x) + 10;
+        document.getElementById('resVal').innerText = result;
+    }
+
+    // Lógica Quiz
+    const questions = [
+        { q: "¿Cómo se escribe 'el doble de un número' en álgebra?", a: ["2x", "x + 2", "x²"], correct: 0 },
+        { q: "Si x = 5, ¿cuánto vale 2x - 3?", a: ["10", "7", "13"], correct: 1 },
+        { q: "Resuelve: x + 4 = 10", a: ["x = 14", "x = 4", "x = 6"], correct: 2 },
+        { q: "¿Cuál es el coeficiente en el monomio -3x²?", a: ["2", "-3", "x"], correct: 1 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function startQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        document.getElementById('quiz-results').classList.add('hidden');
+        document.getElementById('quiz-content').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById('question-text').innerText = q.q;
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        document.getElementById('quiz-feedback').innerText = '';
+
+        q.a.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.className = 'quiz-option';
+            btn.onclick = () => checkAnswer(index);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(index) {
+        const q = questions[currentQuestion];
+        const options = document.querySelectorAll('.quiz-option');
+        
+        if(index === q.correct) {
+            options[index].classList.add('correct');
+            score++;
+        } else {
+            options[index].classList.add('incorrect');
+            options[q.correct].classList.add('correct');
+        }
+
+        setTimeout(() => {
+            currentQuestion++;
+            if(currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+
+    function showResults() {
+        document.getElementById('quiz-content').classList.add('hidden');
+        document.getElementById('quiz-results').classList.remove('hidden');
+        document.getElementById('score-text').innerText = `Has acertado ${score} de ${questions.length} preguntas.`;
+    }
+
+    function resetQuiz() {
+        startQuiz();
+    }
+</script>
+
+</body>
+</html>
